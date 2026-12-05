@@ -31,13 +31,16 @@ val standaloneJar = layout.projectDirectory.file(
 
 dependencies {
     intellijPlatform {
-        if (!localIdePath.isNullOrBlank() && file(localIdePath).exists()) {
-            local(localIdePath)
+        val useLocalIde = !localIdePath.isNullOrBlank() && file(localIdePath).exists()
+        if (useLocalIde) {
+            local(localIdePath!!)
+            if (file("$localIdePath/plugins/jcef-plugin").exists()) {
+                bundledPlugin("com.intellij.modules.jcef")
+            }
         } else {
             intellijIdeaCommunity("2025.1")
         }
         bundledPlugin("com.intellij.java")
-        bundledPlugin("com.intellij.modules.jcef")
         testFramework(TestFrameworkType.Platform)
     }
 }

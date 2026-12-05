@@ -31,4 +31,15 @@ Plugin oficial do **MethodMesh** para **IntelliJ IDEA** (2024.2+), embutindo o c
 .\gradlew.bat runIde
 ```
 
+## Publicando uma Release no GitHub
+
+O workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) gera e publica automaticamente no **GitHub Releases** tanto o `methodmesh-intellij-<versão>.zip` quanto o `methodmesh-standalone.jar` sempre que uma tag `v*` é enviada (ou via **Actions → Release → Run workflow**):
+
+```powershell
+git tag v2.1.0
+git push origin v2.1.0
+```
+
+*(Se os repositórios `methodmesh-api` / `methodmesh-fe` forem privados, adicione um Personal Access Token com permissão `contents:read` no secret `GH_REPOS_TOKEN` do repositório `methodmesh-intellij`.)*
+
 *(O caminho da instalação local do IntelliJ pode ser ajustado em `gradle.properties` via `localIdePath`.)*

@@ -1,0 +1,100 @@
+name: Release MethodMesh Plugin & Standalone JAR
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v2.1.0)'
+        required: true
+        default: 'v2.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Determine release version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout methodmesh-intellij
+        uses: actions/checkout@v4
+        with:
+          path: methodmesh-intellij
+
+      - name: Checkout methodmesh-api
+        uses: actions/checkout@v4
+        with:
+          repository: Th-Sanchez/methodmesh-api
+          token: ${{ secrets.GH_REPOS_TOKEN || github.token }}
+          path: methodmesh-api
+
+      - name: Checkout methodmesh-fe
+        uses: actions/checkout@v4
+        with:
+          repository: Th-Sanchez/methodmesh-fe
+          token: ${{ secrets.GH_REPOS_TOKEN || github.token }}
+          path: methodmesh-fe
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: methodmesh-fe/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: methodmesh-fe
+        run: npm ci
+
+      - name: Build standalone JAR (backend + bundled frontend)
+        run: |
+          chmod +x methodmesh-api/scripts/build-standalone.sh
+          ./methodmesh-api/scripts/build-standalone.sh
+
+      - name: Build IntelliJ plugin ZIP
+        working-directory: methodmesh-intellij
+        run: |
+          chmod +x gradlew
+          ./gradlew buildPlugin -PpluginVersion="${{ steps.meta.outputs.version }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: MethodMesh ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ### Downloads
+
+            - **IntelliJ IDEA Plugin (`methodmesh-intellij-${{ steps.meta.outputs.version }}.zip`):**
+              Install via **Settings → Plugins → ⚙️ → Install Plugin from Disk...** (already bundles the standalone backend + UI).
+            - **Standalone Executable (`methodmesh-standalone.jar`):**
+              Run on any Java project without an IDE:
+              ```bash
+              java -jar methodmesh-standalone.jar --methodmesh.project=. --methodmesh.open-browser=true
+              ```
+          files: |
+            methodmesh-intellij/build/distributions/methodmesh-intellij-${{ steps.meta.outputs.version }}.zip
+            methodmesh-api/target/methodmesh-standalone.jar
