@@ -1,0 +1,43 @@
+<idea-plugin>
+    <id>com.methodmesh.intellij</id>
+    <name>MethodMesh</name>
+    <vendor>MethodMesh</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+    <depends>com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService
+                serviceImplementation="com.methodmesh.intellij.MethodMeshSettings"/>
+
+        <applicationConfigurable
+                parentId="tools"
+                instance="com.methodmesh.intellij.MethodMeshSettingsConfigurable"
+                id="com.methodmesh.intellij.settings"
+                displayName="MethodMesh"/>
+
+        <projectService
+                serviceImplementation="com.methodmesh.intellij.MethodMeshBackendService"/>
+
+        <toolWindow
+                id="MethodMesh"
+                anchor="right"
+                secondary="false"
+                icon="/icons/methodmesh.svg"
+                factoryClass="com.methodmesh.intellij.MethodMeshToolWindowFactory"/>
+    </extensions>
+
+    <actions>
+        <action
+                id="MethodMesh.ExploreInMethodMesh"
+                class="com.methodmesh.intellij.ExploreInMethodMeshAction"
+                text="Explore in MethodMesh"
+                description="Open the enclosing Java method in the MethodMesh spatial canvas"
+                icon="/icons/methodmesh.svg">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt M"/>
+        </action>
+    </actions>
+</idea-plugin>
