@@ -64,9 +64,11 @@ jobs:
           cache: npm
           cache-dependency-path: methodmesh-fe/package-lock.json
 
-      - name: Install frontend dependencies
+      - name: Install and test frontend
         working-directory: methodmesh-fe
-        run: npm ci
+        run: |
+          npm ci
+          npm test
 
       - name: Build standalone JAR (backend + bundled frontend)
         run: |
