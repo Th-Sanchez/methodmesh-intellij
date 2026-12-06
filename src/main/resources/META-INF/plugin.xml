@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.methodmesh.intellij</id>
     <name>MethodMesh</name>
-    <vendor>MethodMesh</vendor>
+    <vendor url="https://github.com/Th-Sanchez/methodmesh-intellij">MethodMesh</vendor>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.java</depends>

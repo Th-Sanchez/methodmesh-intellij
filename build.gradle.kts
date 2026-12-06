@@ -51,12 +51,28 @@ intellijPlatform {
         name = "MethodMesh"
         version = providers.gradleProperty("pluginVersion")
         description = """
-            Spatial code explorer for Java & Spring projects directly inside IntelliJ IDEA.
-            Explore method call chains, Spring events, stacktraces, Path Finder (A -> B), and PR Git Diffs in an embedded JCEF canvas.
+            Spatial code explorer for Java, Kotlin &amp; Spring projects directly inside IntelliJ IDEA.
+            Explore method call chains, Cross-Service Mesh (Feign/HTTP/Kafka/Rabbit), Blast Radius impact analysis,
+            Spring architectural diagnostics, cross-method Data Flow, stacktraces, Path Finder (A -&gt; B),
+            PR Git Diffs with inline removals, and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
+        """.trimIndent()
+        changeNotes = """
+            <h3>3.4.0</h3>
+            <ul>
+                <li>Cross-Service Mesh across multiple repositories (Feign, RestClient/WebClient, Kafka, RabbitMQ).</li>
+                <li>OpenTelemetry / Jaeger / Zipkin latency heat map overlay and MCP STDIO server support.</li>
+                <li>Blast Radius reverse impact analysis and Spring architectural diagnostics (self-invocation, HTTP in @Transactional, N+1, package cycles).</li>
+                <li>Undo/Redo, Spotlight Focus Mode, inline removed lines in Git Diff, and code-split frontend bundle.</li>
+            </ul>
         """.trimIndent()
         ideaVersion {
             sinceBuild = providers.gradleProperty("pluginSinceBuild")
             untilBuild = provider { null }
+        }
+    }
+    pluginVerification {
+        ides {
+            recommended()
         }
     }
     buildSearchableOptions = false
