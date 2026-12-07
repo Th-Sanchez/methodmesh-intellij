@@ -92,11 +92,70 @@ jobs:
 
             - **IntelliJ IDEA Plugin (`methodmesh-intellij-${{ steps.meta.outputs.version }}.zip`):**
               Install via **Settings → Plugins → ⚙️ → Install Plugin from Disk...** (already bundles the standalone backend + UI).
+            - **IntelliJ Auto-Update (Custom Plugin Repository):**
+              Add `https://th-sanchez.github.io/methodmesh-intellij/updatePlugins.xml` once in **Settings → Plugins → ⚙️ → Manage Plugin Repositories...** to receive 1-click updates.
             - **Standalone Executable (`methodmesh-standalone.jar`):**
-              Run on any Java project without an IDE:
+              Run on any Java/Kotlin project without an IDE:
               ```bash
               java -jar methodmesh-standalone.jar --methodmesh.project=. --methodmesh.open-browser=true
+              ```
+              Or run as a headless PR Quality Gate in CI/CD:
+              ```bash
+              java -jar methodmesh-standalone.jar --check --project=. --base=origin/main --format=markdown
               ```
           files: |
             methodmesh-intellij/build/distributions/methodmesh-intellij-${{ steps.meta.outputs.version }}.zip
             methodmesh-api/target/methodmesh-standalone.jar
+
+      - name: Publish updatePlugins.xml to gh-pages (IntelliJ Custom Plugin Repository)
+        working-directory: methodmesh-intellij
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          SINCE_BUILD=$(grep -E '^pluginSinceBuild\s*=' gradle.properties | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')
+          SINCE_BUILD="${SINCE_BUILD:-242}"
+          DOWNLOAD_URL="https://github.com/${REPO_SLUG}/releases/download/${RELEASE_TAG}/methodmesh-intellij-${RELEASE_VERSION}.zip"
+
+          mkdir -p /tmp/gh-pages
+          cat > /tmp/gh-pages/updatePlugins.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plugins>
+            <plugin id="com.methodmesh.intellij"
+                    url="${DOWNLOAD_URL}"
+                    version="${RELEASE_VERSION}">
+              <idea-version since-build="${SINCE_BUILD}" />
+              <name>MethodMesh</name>
+              <description><![CDATA[Spatial code explorer for Java, Kotlin & Spring projects directly inside IntelliJ IDEA. Explore method call chains, Cross-Service Mesh, Macro Architecture Map, Entity Lens (JPA/SQL), Blast Radius, Spring/JPA diagnostics, Data Flow, Git Diff, and OpenTelemetry overlays.]]></description>
+              <vendor url="https://github.com/${REPO_SLUG}">MethodMesh</vendor>
+            </plugin>
+          </plugins>
+          EOF
+
+          cat > /tmp/gh-pages/index.html <<EOF
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <title>MethodMesh IntelliJ Plugin Repository</title>
+          </head>
+          <body style="font-family:system-ui,sans-serif;background:#0C0D0F;color:#F7F8F8;padding:40px;line-height:1.6;">
+            <h1>MethodMesh — IntelliJ Custom Plugin Repository</h1>
+            <p>Latest release: <strong>v${RELEASE_VERSION}</strong></p>
+            <p>Add this URL in IntelliJ IDEA (<em>Settings → Plugins → ⚙️ → Manage Plugin Repositories...</em>):</p>
+            <pre style="background:#16171B;padding:12px;border-radius:8px;display:inline-block;">https://th-sanchez.github.io/methodmesh-intellij/updatePlugins.xml</pre>
+            <p><a href="updatePlugins.xml" style="color:#5EEAD4;">View updatePlugins.xml</a> · <a href="https://github.com/${REPO_SLUG}/releases/tag/${RELEASE_TAG}" style="color:#A8AEF9;">GitHub Release ${RELEASE_TAG}</a></p>
+          </body>
+          </html>
+          EOF
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          cd /tmp/gh-pages
+          git init -b gh-pages
+          git add updatePlugins.xml index.html
+          git commit -m "chore(release): publish updatePlugins.xml for ${RELEASE_TAG}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${REPO_SLUG}.git"
+          git push --force origin gh-pages
