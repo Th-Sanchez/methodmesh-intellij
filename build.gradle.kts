@@ -58,6 +58,12 @@ intellijPlatform {
             and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>4.4.1</h3>
+            <ul>
+                <li>Full Maven <code>&lt;parent&gt;</code> POM &amp; BOM (<code>scope=import</code>) inheritance resolution so transitive sub-libraries declared in parent POMs are discovered without saturating BFS limits.</li>
+                <li>In-memory bytecode inspection via Spring ASM <code>ClassReader</code> for compiled binary <code>.jar</code> dependencies without <code>-sources.jar</code> (extracting inherited <code>@GetMapping</code>/<code>@RequestMapping</code> routes, superclasses, interfaces, fields, and outgoing calls).</li>
+                <li>Resolved wildcard imports (<code>import pkg.*;</code>), inherited superclass fields, interface hierarchies, chained external calls, unqualified inherited method calls, and custom <code>&lt;localRepository&gt;</code> from <code>~/.m2/settings.xml</code>.</li>
+            </ul>
             <h3>4.4.0</h3>
             <ul>
                 <li>On-demand read-only external library inspection (direct &amp; transitive Maven/Gradle dependencies via <code>-sources.jar</code> or bytecode fallback) for <code>super.*</code> and library calls.</li>
