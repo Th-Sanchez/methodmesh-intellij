@@ -58,6 +58,13 @@ intellijPlatform {
             and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>4.4.0</h3>
+            <ul>
+                <li>On-demand read-only external library inspection (direct &amp; transitive Maven/Gradle dependencies via <code>-sources.jar</code> or bytecode fallback) for <code>super.*</code> and library calls.</li>
+                <li>Inherited HTTP endpoint synthesis for <code>@RestController</code> classes extending base controllers in internal/external libraries.</li>
+                <li>Generic path-variable matching (<code>&lt;path&gt;/*</code>) and configurable connection factory methods in <code>CrossServiceLinker</code>.</li>
+                <li>AST-based trivial getter/setter filter: skipped by default on Auto-Expand (with opt-in toggle), while preserving custom accessors (e.g. <code>unmodifiableList</code>, ternaries) and keeping Blast Radius / Data Flow intact.</li>
+            </ul>
             <h3>4.3.0</h3>
             <ul>
                 <li>Saved Mesh workspace profiles (1-click multi-service switching) and optional <code>.methodmesh/config.json</code> support (<code>additionalProjectPaths</code>, <code>excludeDirs</code>, <code>customHttpAnnotations</code>, <code>customApiClientPrefixes</code>).</li>
