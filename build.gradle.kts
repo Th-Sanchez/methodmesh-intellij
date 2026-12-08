@@ -52,17 +52,19 @@ intellijPlatform {
         version = providers.gradleProperty("pluginVersion")
         description = """
             Spatial code explorer for Java, Kotlin &amp; Spring projects directly inside IntelliJ IDEA.
-            Explore method call chains, Cross-Service Mesh (Feign/HTTP/Kafka/Rabbit), Blast Radius impact analysis,
-            Spring architectural diagnostics, cross-method Data Flow, stacktraces, Path Finder (A -&gt; B),
-            PR Git Diffs with inline removals, and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
+            Explore method call chains, Cross-Service Mesh (Feign/HTTP/Kafka/Rabbit), Macro Architecture Map,
+            Entity Lens (JPA &amp; SQL table impact), Blast Radius impact analysis, Spring &amp; JPA architectural diagnostics,
+            cross-method Data Flow, stacktraces, Path Finder (A -&gt; B), PR Git Diffs with inline removals,
+            and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
-            <h3>3.4.0</h3>
+            <h3>4.3.0</h3>
             <ul>
-                <li>Cross-Service Mesh across multiple repositories (Feign, RestClient/WebClient, Kafka, RabbitMQ).</li>
-                <li>OpenTelemetry / Jaeger / Zipkin latency heat map overlay and MCP STDIO server support.</li>
-                <li>Blast Radius reverse impact analysis and Spring architectural diagnostics (self-invocation, HTTP in @Transactional, N+1, package cycles).</li>
-                <li>Undo/Redo, Spotlight Focus Mode, inline removed lines in Git Diff, and code-split frontend bundle.</li>
+                <li>Saved Mesh workspace profiles (1-click multi-service switching) and optional <code>.methodmesh/config.json</code> support (<code>additionalProjectPaths</code>, <code>excludeDirs</code>, <code>customHttpAnnotations</code>, <code>customApiClientPrefixes</code>).</li>
+                <li>Global Architectural Health panel (<code>DiagnosticsModal</code>) with TopBar warning badge, severity/code filters, package cycles view, and canvas drill-down.</li>
+                <li>Macro Architecture Map (services, modules, and packages) in React Flow with 1-click semantic bridge drill-down to the method canvas.</li>
+                <li>Entity Lens (JPA &amp; SQL): READ/WRITE table badges on method nodes, flow tables summary banner, and new <code>JPA_EAGER_COLLECTION</code> / <code>TX_MISSING_READ_ONLY</code> diagnostics.</li>
+                <li>Headless CLI PR Quality Gate (<code>--check</code>) for CI/CD, GitHub Pages static demo, and IntelliJ Custom Plugin Repository (<code>updatePlugins.xml</code>) auto-updates.</li>
             </ul>
         """.trimIndent()
         ideaVersion {
