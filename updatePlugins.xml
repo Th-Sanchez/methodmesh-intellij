@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugins>
+  <plugin id="com.methodmesh.intellij"
+          url="https://github.com/Th-Sanchez/methodmesh-intellij/releases/download/v4.4.1/methodmesh-intellij-4.4.1.zip"
+          version="4.4.1">
+    <idea-version since-build="242" />
+    <name>MethodMesh</name>
+    <description><![CDATA[Spatial code explorer for Java, Kotlin & Spring projects directly inside IntelliJ IDEA. Explore method call chains, Cross-Service Mesh, Macro Architecture Map, Entity Lens (JPA/SQL), Blast Radius, Spring/JPA diagnostics, Data Flow, Git Diff, and OpenTelemetry overlays.]]></description>
+    <vendor url="https://github.com/Th-Sanchez/methodmesh-intellij">MethodMesh</vendor>
+  </plugin>
+</plugins>
