@@ -1,6 +1,7 @@
 package com.methodmesh.intellij;
 
 import com.intellij.ide.BrowserUtil;
+import com.intellij.ide.ui.LafManagerListener;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileEditor.OpenFileDescriptor;
@@ -8,6 +9,7 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.ui.JBColor;
 import com.intellij.ui.jcef.JBCefApp;
 import com.intellij.ui.jcef.JBCefBrowser;
 import com.intellij.ui.jcef.JBCefBrowserBase;
@@ -27,13 +29,14 @@ import org.jetbrains.annotations.NotNull;
 
 public final class MethodMeshToolWindowPanel extends JPanel implements Disposable {
 
-    private static final Color BG_OBSIDIAN = new Color(0x0C, 0x0D, 0x0F);
-    private static final Color FG_MUTED = new Color(0x8A, 0x8F, 0x98);
+    private static final Color BG_SURFACE = new JBColor(new Color(0xF4, 0xF5, 0xF7), new Color(0x0C, 0x0D, 0x0F));
+    private static final Color FG_MUTED = new JBColor(new Color(0x64, 0x74, 0x8B), new Color(0x8A, 0x8F, 0x98));
 
     private final Project project;
     private final JBCefBrowser browser;
     private final JBCefJSQuery openFileQuery;
     private final JLabel statusLabel;
+    private final JPanel toolbarPanel;
 
     private volatile boolean pageLoaded = false;
     private volatile String currentUrl = null;
@@ -42,13 +45,23 @@ public final class MethodMeshToolWindowPanel extends JPanel implements Disposabl
     public MethodMeshToolWindowPanel(@NotNull Project project) {
         super(new BorderLayout());
         this.project = project;
-        setBackground(BG_OBSIDIAN);
+        setBackground(BG_SURFACE);
 
         this.statusLabel = new JLabel("Starting MethodMesh...");
         this.statusLabel.setForeground(FG_MUTED);
 
-        JPanel toolbar = buildToolbar();
-        add(toolbar, BorderLayout.NORTH);
+        this.toolbarPanel = buildToolbar();
+        add(toolbarPanel, BorderLayout.NORTH);
+
+        ApplicationManager.getApplication().getMessageBus().connect(this)
+                .subscribe(LafManagerListener.TOPIC, (LafManagerListener) source -> {
+                    ApplicationManager.getApplication().invokeLater(() -> {
+                        setBackground(BG_SURFACE);
+                        toolbarPanel.setBackground(BG_SURFACE);
+                        statusLabel.setForeground(FG_MUTED);
+                        pushThemeToBrowser(currentIdeTheme());
+                    });
+                });
 
         if (!JBCefApp.isSupported()) {
             this.browser = null;
@@ -95,7 +108,7 @@ public final class MethodMeshToolWindowPanel extends JPanel implements Disposabl
 
     private JPanel buildToolbar() {
         JPanel bar = new JPanel(new BorderLayout());
-        bar.setBackground(BG_OBSIDIAN);
+        bar.setBackground(BG_SURFACE);
         bar.setBorder(JBUI.Borders.empty(4, 8));
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
@@ -159,7 +172,8 @@ public final class MethodMeshToolWindowPanel extends JPanel implements Disposabl
             this.currentUrl = url;
             statusLabel.setText("Connected · " + url);
             if (browser != null) {
-                browser.loadURL(url);
+                String separator = url.contains("?") ? "&" : "?";
+                browser.loadURL(url + separator + "theme=" + currentIdeTheme());
             }
         }));
     }
@@ -175,14 +189,34 @@ public final class MethodMeshToolWindowPanel extends JPanel implements Disposabl
         }
     }
 
+    private static String currentIdeTheme() {
+        return JBColor.isBright() ? "light" : "dark";
+    }
+
+    private void pushThemeToBrowser(String theme) {
+        if (browser != null && pageLoaded) {
+            CefBrowser cef = browser.getCefBrowser();
+            String js = "window.__methodMeshIdeTheme = '" + theme + "';"
+                    + "if (typeof window.__methodMeshSetTheme === 'function') {"
+                    + "  window.__methodMeshSetTheme('" + theme + "');"
+                    + "}";
+            cef.executeJavaScript(js, cef.getURL(), 0);
+        }
+    }
+
     private void injectIdeBridge(CefBrowser cefBrowser) {
         if (openFileQuery == null) {
             return;
         }
+        String theme = currentIdeTheme();
         String js = "window.__methodMeshIdeOpenFile = function(filePath, line) {"
                 + "  var payload = String(filePath || '') + '::' + String(line || 1);"
                 + "  " + openFileQuery.inject("payload")
-                + "};";
+                + "};"
+                + "window.__methodMeshIdeTheme = '" + theme + "';"
+                + "if (typeof window.__methodMeshSetTheme === 'function') {"
+                + "  window.__methodMeshSetTheme('" + theme + "');"
+                + "}";
         cefBrowser.executeJavaScript(js, cefBrowser.getURL(), 0);
     }
 
