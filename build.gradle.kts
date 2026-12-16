@@ -58,6 +58,11 @@ intellijPlatform {
             and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>4.5.1</h3>
+            <ul>
+                <li>Complete Light Mode coverage across method code blocks, Entry Points list, Notes, Architecture Map (nodes, handles, controls, MiniMap, and selected edge pills), all modals/backdrops, and PNG/SVG export.</li>
+                <li>Replaced internal examples and placeholders in configuration UI, comments, and tests with generic service/client names.</li>
+            </ul>
             <h3>4.5.0</h3>
             <ul>
                 <li>Disk index cache with automatic last-session restore, faster parallel indexing, BOM/JSON5 <code>.methodmesh/config.json</code> loading, and external IDE deep-link launcher (<code>/api/project/ide/open</code>).</li>
