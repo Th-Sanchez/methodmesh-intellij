@@ -58,6 +58,15 @@ intellijPlatform {
             and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>4.5.0</h3>
+            <ul>
+                <li>Disk index cache with automatic last-session restore, faster parallel indexing, BOM/JSON5 <code>.methodmesh/config.json</code> loading, and external IDE deep-link launcher (<code>/api/project/ide/open</code>).</li>
+                <li>Lazy binary JAR decompilation via Vineflower (<code>decompileBinaryJars</code>).</li>
+                <li>Light, Dark &amp; Auto themes with dynamic Shiki highlighting and automatic IntelliJ Look &amp; Feel synchronization.</li>
+                <li>Global Command Palette (<code>Ctrl+K</code>) for methods, routes, tables, flows, and quick actions, plus responsive <code>TopBar</code> overflow and mobile drawer.</li>
+                <li>Visual <code>.methodmesh/config.json</code> Config Wizard (<code>GET/PUT /api/project/config</code>) and MCP Server v2 (13 tools).</li>
+                <li>Security Lens diagnostics (<code>ENDPOINT_WITHOUT_AUTH</code>, <code>SENSITIVE_DATA_IN_LOG</code>, <code>SECURITY_CONTEXT_LOST_IN_ASYNC</code>), <code>@PostAuthorize</code>/<code>@PermitAll</code>/<code>@DenyAll</code> badges, and Security filter in Diagnostics.</li>
+            </ul>
             <h3>4.4.1</h3>
             <ul>
                 <li>Full Maven <code>&lt;parent&gt;</code> POM &amp; BOM (<code>scope=import</code>) inheritance resolution so transitive sub-libraries declared in parent POMs are discovered without saturating BFS limits.</li>
