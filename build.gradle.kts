@@ -51,13 +51,22 @@ intellijPlatform {
         name = "MethodMesh"
         version = providers.gradleProperty("pluginVersion")
         description = """
-            Spatial code explorer for Java, Kotlin &amp; Spring projects directly inside IntelliJ IDEA.
-            Explore method call chains, Cross-Service Mesh (Feign/HTTP/Kafka/Rabbit), Macro Architecture Map,
-            Entity Lens (JPA &amp; SQL table impact), Blast Radius impact analysis, Spring &amp; JPA architectural diagnostics,
-            cross-method Data Flow, stacktraces, Path Finder (A -&gt; B), PR Git Diffs with inline removals,
-            and OpenTelemetry/Jaeger/Zipkin performance overlays in an embedded JCEF canvas.
+            Spatial code explorer for Java, Kotlin, Spring &amp; TypeScript/Node.js projects directly inside IntelliJ IDEA.
+            Explore method call chains, polyglot Cross-Service Mesh (Feign/HTTP/fetch/axios/Kafka/Rabbit/SQS/SNS/GraphQL/gRPC),
+            Macro Architecture Map, Flow Time Machine across Git refs, Entity Lens (JPA &amp; SQL table impact),
+            Blast Radius impact analysis, Spring/JPA/Resilience &amp; custom ArchUnit-style diagnostics,
+            cross-method Data Flow, stacktraces, Path Finder (A -&gt; B), PR Git Diffs, and OpenTelemetry overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>5.0.0</h3>
+            <ul>
+                <li><b>Multi-Language (TypeScript / Node.js):</b> Pluggable <code>LanguageIndexer</code> SPI supporting TypeScript/TSX functions, NestJS (<code>@Controller</code>, <code>@Injectable</code>, HTTP decorators), Express/Fastify routes, <code>fetch</code>/<code>axios</code> outbound calls linked to Spring backends, and Shiki TS/TSX highlighting.</li>
+                <li><b>Distributed Protocols Mesh:</b> Added AWS SQS/SNS (<code>@SqsListener</code>, <code>SqsTemplate</code>, <code>SnsTemplate</code>, AWS SDK v2 clients), Spring for GraphQL (<code>@QueryMapping</code>/<code>@MutationMapping</code>), and gRPC (<code>*Grpc.*ImplBase</code> &amp; stubs).</li>
+                <li><b>Flow Time Machine:</b> Compare complete call subgraphs across Git branches/tags/commits and working tree with ghost removed nodes, added/removed edge highlights, and inline-diff toggle.</li>
+                <li><b>Canvas Spotlight &amp; Layer Controls:</b> Ancestor/descendant isolation without re-layout, collapsible module/package summary cards, and non-destructive noise filters (external libs, DTOs/mappers, trivial getters).</li>
+                <li><b>Declarative Governance &amp; CI/CD:</b> ArchUnit-style <code>architectureRules</code> in <code>.methodmesh/config.json</code> (<code>CUSTOM_ARCH_RULE</code>), offline interactive <code>--export-html</code> PR report, reusable GitHub Action (<code>action.yml</code>), and GitLab CI templates.</li>
+                <li><b>Deep JVM &amp; Resilience Intelligence:</b> Lombok synthetic methods, MapStruct generated mappers, Spring AOP <code>@Aspect</code> weaving badges, Lambda/Stream type inference, async thread-boundary (<code>TX_CONTEXT_LOST_IN_ASYNC</code>), transitive N+1/resilience diagnostics, and Top 10 coupling/complexity hotspots.</li>
+            </ul>
             <h3>4.5.1</h3>
             <ul>
                 <li>Complete Light Mode coverage across method code blocks, Entry Points list, Notes, Architecture Map (nodes, handles, controls, MiniMap, and selected edge pills), all modals/backdrops, and PNG/SVG export.</li>
