@@ -47,7 +47,7 @@ dependencies {
 
 intellijPlatform {
     pluginConfiguration {
-        id = "com.methodmesh.intellij"
+        id = "com.methodmesh"
         name = "MethodMesh"
         version = providers.gradleProperty("pluginVersion")
         description = """
@@ -58,6 +58,10 @@ intellijPlatform {
             cross-method Data Flow, stacktraces, Path Finder (A -&gt; B), PR Git Diffs, and OpenTelemetry overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>5.1.1</h3>
+            <ul>
+                <li>Updated JetBrains plugin descriptor ID to <code>com.methodmesh</code> for official JetBrains Marketplace compliance.</li>
+            </ul>
             <h3>5.1.0</h3>
             <ul>
                 <li><b>Live Observability Trace Lookup:</b> Query production traces directly by Trace ID from <b>Jaeger Query API</b>, <b>Grafana Tempo</b> (OTLP <code>batches</code> + <code>X-Scope-OrgID</code>), and <b>Datadog APM</b> (<code>POST /api/v2/spans/events/search</code>) with session-only credentials.</li>

@@ -204,7 +204,7 @@ jobs:
           cat > /tmp/gh-pages/updatePlugins.xml <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <plugins>
-            <plugin id="com.methodmesh.intellij"
+            <plugin id="com.methodmesh"
                     url="${DOWNLOAD_URL}"
                     version="${RELEASE_VERSION}">
               <idea-version since-build="${SINCE_BUILD}" />

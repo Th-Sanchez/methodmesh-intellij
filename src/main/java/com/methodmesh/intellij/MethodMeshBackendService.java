@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 public final class MethodMeshBackendService implements Disposable {
 
     private static final Logger LOG = Logger.getInstance(MethodMeshBackendService.class);
-    private static final String PLUGIN_ID = "com.methodmesh.intellij";
+    private static final String PLUGIN_ID = "com.methodmesh";
     private static final int STARTUP_TIMEOUT_MS = 35_000;
 
     private final Project project;
