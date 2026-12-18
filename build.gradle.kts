@@ -58,6 +58,11 @@ intellijPlatform {
             cross-method Data Flow, stacktraces, Path Finder (A -&gt; B), PR Git Diffs, and OpenTelemetry overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>5.1.0</h3>
+            <ul>
+                <li><b>Live Observability Trace Lookup:</b> Query production traces directly by Trace ID from <b>Jaeger Query API</b>, <b>Grafana Tempo</b> (OTLP <code>batches</code> + <code>X-Scope-OrgID</code>), and <b>Datadog APM</b> (<code>POST /api/v2/spans/events/search</code>) with session-only credentials.</li>
+                <li><b>Marketplace &amp; CLI Distribution Automation:</b> Added JetBrains Marketplace (<code>verifyPlugin</code> / optional <code>publishPlugin</code>), VS Code Marketplace &amp; Open VSX workflows, and Homebrew / Scoop package manifests.</li>
+            </ul>
             <h3>5.0.0</h3>
             <ul>
                 <li><b>Multi-Language (TypeScript / Node.js):</b> Pluggable <code>LanguageIndexer</code> SPI supporting TypeScript/TSX functions, NestJS (<code>@Controller</code>, <code>@Injectable</code>, HTTP decorators), Express/Fastify routes, <code>fetch</code>/<code>axios</code> outbound calls linked to Spring backends, and Shiki TS/TSX highlighting.</li>
