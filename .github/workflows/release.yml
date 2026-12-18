@@ -81,6 +81,30 @@ jobs:
           chmod +x gradlew
           ./gradlew buildPlugin -PpluginVersion="${{ steps.meta.outputs.version }}"
 
+      - name: Verify IntelliJ plugin compatibility
+        working-directory: methodmesh-intellij
+        continue-on-error: true
+        run: ./gradlew verifyPlugin -PpluginVersion="${{ steps.meta.outputs.version }}"
+
+      - name: Render Homebrew & Scoop manifests
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          JAR_SHA256=$(sha256sum methodmesh-api/target/methodmesh-standalone.jar | awk '{print $1}')
+          mkdir -p methodmesh-intellij/build/packaging
+          sed -e "s|{{VERSION}}|${RELEASE_VERSION}|g" \
+              -e "s|{{TAG}}|${RELEASE_TAG}|g" \
+              -e "s|{{REPO_SLUG}}|${REPO_SLUG}|g" \
+              -e "s|{{SHA256}}|${JAR_SHA256}|g" \
+              methodmesh-api/packaging/homebrew/methodmesh.rb.tmpl > methodmesh-intellij/build/packaging/methodmesh.rb
+          sed -e "s|{{VERSION}}|${RELEASE_VERSION}|g" \
+              -e "s|{{TAG}}|${RELEASE_TAG}|g" \
+              -e "s|{{REPO_SLUG}}|${REPO_SLUG}|g" \
+              -e "s|{{SHA256}}|${JAR_SHA256}|g" \
+              methodmesh-api/packaging/scoop/methodmesh.json.tmpl > methodmesh-intellij/build/packaging/methodmesh.json
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -106,6 +130,64 @@ jobs:
           files: |
             methodmesh-intellij/build/distributions/methodmesh-intellij-${{ steps.meta.outputs.version }}.zip
             methodmesh-api/target/methodmesh-standalone.jar
+            methodmesh-intellij/build/packaging/methodmesh.rb
+            methodmesh-intellij/build/packaging/methodmesh.json
+
+      - name: Publish to JetBrains Marketplace (optional)
+        working-directory: methodmesh-intellij
+        env:
+          JETBRAINS_PUBLISH_TOKEN: ${{ secrets.JETBRAINS_PUBLISH_TOKEN }}
+          JETBRAINS_CERTIFICATE_CHAIN: ${{ secrets.JETBRAINS_CERTIFICATE_CHAIN }}
+          JETBRAINS_PRIVATE_KEY: ${{ secrets.JETBRAINS_PRIVATE_KEY }}
+          JETBRAINS_PRIVATE_KEY_PASSWORD: ${{ secrets.JETBRAINS_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "${JETBRAINS_PUBLISH_TOKEN:-}" ]; then
+            echo "JETBRAINS_PUBLISH_TOKEN not set; skipping JetBrains Marketplace upload."
+            exit 0
+          fi
+          ./gradlew publishPlugin -PpluginVersion="${{ steps.meta.outputs.version }}"
+
+      - name: Sync Homebrew Tap & Scoop Bucket (optional)
+        env:
+          PACKAGE_MANAGERS_TOKEN: ${{ secrets.PACKAGE_MANAGERS_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          HOMEBREW_REPO: ${{ vars.HOMEBREW_TAP_REPO || format('{0}/homebrew-methodmesh', github.repository_owner) }}
+          SCOOP_REPO: ${{ vars.SCOOP_BUCKET_REPO || format('{0}/scoop-methodmesh', github.repository_owner) }}
+        run: |
+          if [ -z "${PACKAGE_MANAGERS_TOKEN:-}" ]; then
+            echo "PACKAGE_MANAGERS_TOKEN not set; skipping Homebrew/Scoop tap sync."
+            exit 0
+          fi
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git clone "https://x-access-token:${PACKAGE_MANAGERS_TOKEN}@github.com/${HOMEBREW_REPO}.git" /tmp/homebrew-tap; then
+            mkdir -p /tmp/homebrew-tap/Formula
+            cp methodmesh-intellij/build/packaging/methodmesh.rb /tmp/homebrew-tap/Formula/methodmesh.rb
+            cd /tmp/homebrew-tap
+            git add Formula/methodmesh.rb
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(release): update methodmesh formula to ${RELEASE_TAG}"
+              git push
+            fi
+            cd "${{ github.workspace }}"
+          else
+            echo "::warning::Skipping Homebrew tap sync (${HOMEBREW_REPO} not accessible)"
+          fi
+
+          if git clone "https://x-access-token:${PACKAGE_MANAGERS_TOKEN}@github.com/${SCOOP_REPO}.git" /tmp/scoop-bucket; then
+            mkdir -p /tmp/scoop-bucket/bucket
+            cp methodmesh-intellij/build/packaging/methodmesh.json /tmp/scoop-bucket/bucket/methodmesh.json
+            cd /tmp/scoop-bucket
+            git add bucket/methodmesh.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(release): update methodmesh manifest to ${RELEASE_TAG}"
+              git push
+            fi
+            cd "${{ github.workspace }}"
+          else
+            echo "::warning::Skipping Scoop bucket sync (${SCOOP_REPO} not accessible)"
+          fi
 
       - name: Publish updatePlugins.xml to gh-pages (IntelliJ Custom Plugin Repository)
         working-directory: methodmesh-intellij
