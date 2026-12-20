@@ -1,8 +1,10 @@
 package com.methodmesh.intellij;
 
-import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
+import com.intellij.openapi.fileChooser.FileChooser;
+import com.intellij.openapi.fileChooser.FileChooserDescriptor;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.ui.TextFieldWithBrowseButton;
+import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.ui.FormBuilder;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -24,12 +26,15 @@ public final class MethodMeshSettingsConfigurable implements Configurable {
     @Override
     public @Nullable JComponent createComponent() {
         jarPathField = new TextFieldWithBrowseButton();
-        jarPathField.addBrowseFolderListener(
-                null,
-                FileChooserDescriptorFactory.createSingleFileDescriptor("jar")
-                        .withTitle("Select methodmesh-standalone.jar")
-                        .withDescription("Choose the standalone JAR built with methodmesh-api/scripts/build-standalone")
-        );
+        FileChooserDescriptor descriptor = new FileChooserDescriptor(true, false, true, true, false, false);
+        descriptor.setTitle("Select methodmesh-standalone.jar");
+        descriptor.setDescription("Choose the standalone JAR built with methodmesh-api/scripts/build-standalone");
+        jarPathField.addActionListener(e -> {
+            VirtualFile selected = FileChooser.chooseFile(descriptor, null, null);
+            if (selected != null) {
+                jarPathField.setText(selected.getPath());
+            }
+        });
 
         Path detected = MethodMeshBackendService.resolveStandaloneJarPath(null).orElse(null);
         String hintText = detected != null

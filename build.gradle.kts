@@ -38,7 +38,7 @@ dependencies {
                 bundledPlugin("com.intellij.modules.jcef")
             }
         } else {
-            intellijIdeaCommunity("2025.1")
+            intellijIdeaCommunity("2024.2.6")
         }
         bundledPlugin("com.intellij.java")
         testFramework(TestFrameworkType.Platform)
@@ -58,6 +58,11 @@ intellijPlatform {
             cross-method Data Flow, stacktraces, Path Finder (A -&gt; B), PR Git Diffs, and OpenTelemetry overlays in an embedded JCEF canvas.
         """.trimIndent()
         changeNotes = """
+            <h3>5.1.2</h3>
+            <ul>
+                <li>Fixed compatibility with IntelliJ IDEA 2024.2–2025.2 by marking <code>com.intellij.modules.jcef</code> as an optional dependency (introduced as an explicit alias in 2025.3+).</li>
+                <li>Replaced 2024.3-only <code>FileChooserDescriptor</code>/<code>addBrowseFolderListener</code> calls in settings with 2024.2–2026.3+ compatible <code>FileChooser.chooseFile</code> API.</li>
+            </ul>
             <h3>5.1.1</h3>
             <ul>
                 <li>Updated JetBrains plugin descriptor ID to <code>com.methodmesh</code> for official JetBrains Marketplace compliance.</li>
